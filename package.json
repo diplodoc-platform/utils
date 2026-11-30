@@ -70,7 +70,7 @@
     "npm-run-all": "^4.1.5",
     "react": "^19.2.7",
     "typescript": "6.0.3",
-    "vitest": "^3.2.4"
+    "vitest": "^5.0.5"
   },
   "peerDependencies": {
     "markdown-it": "^15.0.3",
