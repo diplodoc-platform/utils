@@ -7,9 +7,9 @@ export class AttrsParser {
     SEPARATOR = ' ';
     QUOTATION = '"';
     /* allowed in keys / values chars */
-    ALLOWED_CHARS = /[a-zA-Z0-9_\- {}.|/]/;
+    ALLOWED_CHARS = /[\p{L}\p{M}\p{N}_\- {}.|/]/u;
     /* allowed in all query chars */
-    VALIDATION_CHARS = /[a-zA-Z0-9_\- {}.#="|/]/;
+    VALIDATION_CHARS = /[\p{L}\p{M}\p{N}_\- {}.#="|/]/u;
 
     state: Record<string, string[]> = {};
 
@@ -28,7 +28,7 @@ export class AttrsParser {
     #selectors: Record<Attrs, RegExp> = {
         id: /#/,
         class: /\./,
-        attr: /[a-zA-Z-_]/,
+        attr: /[\p{L}_-]/u,
     };
 
     #handlers = Object.entries(this.#selectors) as [Attrs, RegExp][];
@@ -74,9 +74,9 @@ export class AttrsParser {
 
         let balance = 1;
 
-        for (let i = 1; i < target.length; i++) {
-            const char = target[i];
-
+        // Validate whole code points and keep the UTF-16 offset for slice().
+        let i = 1;
+        for (const char of target.slice(1)) {
             if (char === '}') {
                 balance--;
             }
@@ -98,6 +98,8 @@ export class AttrsParser {
             if (!this.VALIDATION_CHARS.test(char)) {
                 return false;
             }
+
+            i += char.length;
         }
 
         return false;

@@ -14,6 +14,27 @@ describe('attrs parser tests', () => {
         });
     });
 
+    it('parses Unicode IDs, classes, and quoted values', () => {
+        const attrs = new AttrsParser();
+
+        expect(attrs.parse('{#установка .класс wide-content title="Таблица"}')).toEqual({
+            id: ['установка'],
+            class: ['класс'],
+            attr: ['wide-content'],
+            title: ['Таблица'],
+        });
+    });
+
+    it('keeps combining marks and non-BMP letters intact', () => {
+        const attrs = new AttrsParser();
+
+        expect(attrs.parse('{#cafe\u0301 .𠮷野 名前="表２"} trailing text')).toEqual({
+            id: ['cafe\u0301'],
+            class: ['𠮷野'],
+            名前: ['表２'],
+        });
+    });
+
     it('parses single key attrs', () => {
         const attrs = new AttrsParser();
 
